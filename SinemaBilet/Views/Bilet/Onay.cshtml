@@ -1,0 +1,47 @@
+@{
+    ViewData["Title"] = "Bilet Onayı";
+    var seans = ViewBag.Seans as Seans;
+}
+
+<section class="container sb-sayfa pt-4">
+    <div class="text-center mb-5">
+        <div class="sb-onay-ikon">✓</div>
+        <h1 class="sb-baslik">Biletin hazır!</h1>
+        <p class="text-soluk mt-2">Bilet detayları <strong class="text-white">@TempData["Eposta"]</strong> adresine gönderildi.</p>
+    </div>
+
+    <div class="sb-bilet">
+        <div class="sb-bilet-sol @seans?.Film?.AfisSinifi">
+            @if (seans?.Film?.AfisYolu != null)
+            {
+                <img class="sb-bilet-arka" src="@seans.Film.AfisYolu" alt="" />
+            }
+            <span class="sb-chip-etiket">@seans?.Film?.Tur</span>
+            <h2>@seans?.Film?.Ad</h2>
+            <div class="sb-bilet-detay">
+                <div><span>Tarih</span><strong>@seans?.Baslangic.ToString("d MMM")</strong></div>
+                <div><span>Saat</span><strong>@seans?.Baslangic.ToString("HH:mm")</strong></div>
+                <div><span>Salon</span><strong>@seans?.Salon?.Ad</strong></div>
+                <div><span>Yolcu</span><strong>@TempData["AdSoyad"]</strong></div>
+            </div>
+        </div>
+        <div class="sb-bilet-sag">
+            <span>Bilet kodu</span>
+            <strong class="sb-bilet-kod">@TempData["BiletKodu"]</strong>
+            <span>@TempData["Adet"] × @TempData["BiletTuru"]</span>
+            <strong class="sb-bilet-tutar">@TempData["Toplam"] ₺</strong>
+            <div class="sb-barkod" aria-hidden="true"></div>
+        </div>
+    </div>
+
+    <div class="d-flex flex-wrap justify-content-center gap-2 mt-5">
+        <a asp-controller="Seanslar" asp-action="Index" class="btn sb-btn">Başka bilet al</a>
+        <a asp-controller="Bilet" asp-action="Biletlerim" class="btn sb-btn-cam">Biletlerim</a>
+        <a asp-controller="Home" asp-action="Index" class="btn sb-btn-cam">Ana sayfa</a>
+    </div>
+</section>
+
+<section class="container sb-sayfa pt-0">
+    @* ViewComponent: az önce bilet alınan filmle aynı türden yaklaşan seanslar *@
+    @await Component.InvokeAsync("YaklasanSeanslar", new { adet = 4, tur = seans?.Film?.Tur })
+</section>

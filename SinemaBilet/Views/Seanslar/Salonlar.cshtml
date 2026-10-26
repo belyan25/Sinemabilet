@@ -1,0 +1,32 @@
+@model List<Salon>
+@{
+    ViewData["Title"] = "Salonlar";
+    var seansSayilari = (Dictionary<int, int>)ViewBag.SeansSayilari;
+}
+
+<section class="container sb-sayfa-baslik reveal">
+    <span class="sb-ust-yazi">Deneyim</span>
+    <h1 class="sb-baslik">Salonlarımız</h1>
+    <p>Her film için doğru deneyimi seç: dev ekran, hareketli koltuk ya da VIP konfor.</p>
+</section>
+
+<section class="container sb-sayfa">
+    <div class="row g-4">
+        @foreach (var salon in Model)
+        {
+            <div class="col-md-6 reveal">
+                <div class="sb-cam sb-salon-kart">
+                    <div class="sb-ikon-kutu">@salon.Ikon</div>
+                    <h2 class="h4 fw-bold mb-2">@salon.Ad</h2>
+                    <p class="text-soluk mb-0">@salon.Aciklama</p>
+                    <ul class="sb-ozellik-listesi">
+                        <li><span>Kapasite</span><strong>@salon.Kapasite koltuk</strong></li>
+                        <li><span>Görüntü</span><strong>@salon.GoruntuSistemi</strong></li>
+                        <li><span>Ses</span><strong>@salon.SesSistemi</strong></li>
+                        <li><span>Planlı seans</span><strong>@(seansSayilari.GetValueOrDefault(salon.Id))</strong></li>
+                    </ul>
+                </div>
+            </div>
+        }
+    </div>
+</section>

@@ -1,0 +1,28 @@
+@model List<Seans>
+@{
+    var tur = ViewBag.Tur as string;
+    // _SeansKarti partial'ı bu bilgiyle kartın üstüne film adını da yazar
+    ViewData["FilmAdiGoster"] = true;
+}
+
+<div class="sb-bolum-baslik reveal">
+    <div>
+        <span class="sb-ust-yazi">@(string.IsNullOrEmpty(tur) ? "Hemen başlıyor" : $"Sevdiğin tür: {tur}")</span>
+        <h2 class="sb-baslik">Yaklaşan seanslar</h2>
+    </div>
+    <a asp-controller="Seanslar" asp-action="Index" class="sb-link">Tüm program <span>→</span></a>
+</div>
+
+@if (Model.Count == 0)
+{
+    <div class="sb-cam sb-panel text-center py-5"><p class="mb-0">Şu an bilet satışı açık bir seans yok.</p></div>
+}
+else
+{
+    <div class="sb-seans-grid">
+        @foreach (var s in Model)
+        {
+            <partial name="_SeansKarti" model="s" />
+        }
+    </div>
+}

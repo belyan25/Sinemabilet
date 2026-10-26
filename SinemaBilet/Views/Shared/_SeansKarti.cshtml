@@ -1,0 +1,42 @@
+@model Seans
+@* Tek bir seansın kartı. Film detayında ve YaklasanSeanslar ViewComponent'inde kullanılır.
+   ViewData["FilmAdiGoster"] = true ise kartta film adı da yazar (birden çok filmin seansı listelenirken). *@
+@{
+    var gecti = Model.Baslangic < DateTime.Now;
+    var filmAdiGoster = ViewData["FilmAdiGoster"] as bool? == true;
+}
+
+<div class="sb-cam sb-seans-kart reveal @(gecti ? "gecti" : "")">
+    @if (filmAdiGoster && Model.Film != null)
+    {
+        <a asp-controller="Filmler" asp-action="Detay" asp-route-id="@Model.FilmId" class="film">
+            @Model.Film.Ad<small>@Model.Film.Tur · @Model.Film.YasSiniri</small>
+        </a>
+    }
+    <div class="ust">
+        <div>
+            <div class="saat">@Model.Baslangic.ToString("HH:mm")</div>
+            <div class="tarih">@Model.Baslangic.ToString("d MMMM dddd")</div>
+        </div>
+        <div class="fiyat">@Model.Fiyat.ToString("N0") ₺</div>
+    </div>
+    <div class="salon">
+        <span>@Model.Salon?.Ikon @Model.Salon?.Ad</span>
+        @if (gecti)
+        {
+            <span class="sb-durum sb-durum-gri">Geçti</span>
+        }
+        else if (Model.BosKoltuk == 0)
+        {
+            <span class="sb-durum sb-durum-kirmizi">Tükendi</span>
+        }
+        else
+        {
+            <span class="sb-durum @(Model.BosKoltuk < 20 ? "sb-durum-sari" : "sb-durum-yesil")">@Model.BosKoltuk boş</span>
+        }
+    </div>
+    @if (!gecti && Model.BosKoltuk > 0)
+    {
+        <a asp-controller="Bilet" asp-action="Al" asp-route-id="@Model.Id" class="btn sb-btn w-100">Bilet Al →</a>
+    }
+</div>

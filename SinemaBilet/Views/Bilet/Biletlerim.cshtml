@@ -1,0 +1,90 @@
+@model List<Bilet>
+@{
+    ViewData["Title"] = "Biletlerim";
+    var eposta = ViewBag.Eposta as string;
+}
+
+<section class="container sb-sayfa-baslik reveal">
+    <span class="sb-ust-yazi">Hesabım</span>
+    <h1 class="sb-baslik">Biletlerim</h1>
+    <p>Bilet alırken kullandığın e-posta adresiyle satın aldığın tüm biletleri gör.</p>
+</section>
+
+<section class="container sb-sayfa">
+    @* Form HtmlHelper ile: GET ile gönderilir, adres /Bilet/Biletlerim?eposta=... olur *@
+    @using (Html.BeginForm("Biletlerim", "Bilet", FormMethod.Get, new { @class = "sb-arac-cubugu" }))
+    {
+        <div class="sb-arama">
+            <span class="ikon">✉</span>
+            @Html.TextBox("eposta", eposta, new { type = "email", @class = "form-control sb-input", placeholder = "ornek@eposta.com", required = "required" })
+        </div>
+        <button type="submit" class="btn sb-btn sb-btn-sm">Biletleri göster</button>
+    }
+
+    @if (string.IsNullOrWhiteSpace(eposta))
+    {
+        <div class="sb-cam sb-panel text-center py-5">
+            <p class="mb-0">Biletlerini görmek için e-posta adresini yaz.</p>
+        </div>
+    }
+    else if (Model.Count == 0)
+    {
+        <div class="sb-cam sb-panel text-center py-5">
+            <p class="mb-3"><strong class="text-white">@eposta</strong> adresine ait bilet bulunamadı.</p>
+            <a asp-controller="Seanslar" asp-action="Index" class="btn sb-btn sb-btn-sm">Bilet al →</a>
+        </div>
+    }
+    else
+    {
+        <p class="text-soluk small mb-3">
+            <strong class="text-white">@Model.Count</strong> bilet ·
+            <strong class="text-white">@Model.Sum(b => b.Adet)</strong> koltuk ·
+            toplam <strong class="text-white">@Model.Sum(b => b.Toplam).ToString("N2") ₺</strong>
+        </p>
+
+        <div class="sb-cam sb-tablo-kap reveal">
+            <table class="sb-tablo">
+                <thead>
+                    <tr>
+                        <th>Bilet kodu</th>
+                        <th>Film</th>
+                        <th>Seans</th>
+                        <th>Salon</th>
+                        <th>Adet</th>
+                        <th>Tutar</th>
+                        <th>Durum</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var b in Model)
+                    {
+                        var gecti = b.SeansBaslangic < DateTime.Now;
+                        <tr class="@(gecti ? "gecti" : "")">
+                            <td class="text-nowrap"><strong>@b.Kod</strong></td>
+                            <td>@b.FilmAdi<small class="d-block text-soluk">@b.AdSoyad</small></td>
+                            <td class="text-nowrap">@b.SeansBaslangic.ToString("d MMM ddd, HH:mm")</td>
+                            <td class="text-nowrap">@b.SalonAdi</td>
+                            <td class="text-nowrap">@b.Adet × @b.BiletTuru</td>
+                            <td class="text-nowrap">@b.Toplam.ToString("N2") ₺</td>
+                            <td>
+                                @if (gecti)
+                                {
+                                    <span class="sb-durum sb-durum-gri">Geçti</span>
+                                }
+                                else
+                                {
+                                    <span class="sb-durum sb-durum-yesil">Geçerli</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
+
+<section class="container sb-sayfa pt-0">
+    @* ViewComponent: yeni bir bilet almak için en yakın seanslar *@
+    @await Component.InvokeAsync("YaklasanSeanslar", new { adet = 4 })
+</section>

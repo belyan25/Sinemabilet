@@ -1,0 +1,98 @@
+@model BiletSiparis
+@{
+    ViewData["Title"] = "Bilet Al";
+    var seans = (Seans)ViewBag.Seans;
+    var film = seans.Film!;
+}
+
+<section class="container sb-sayfa-baslik reveal">
+    <span class="sb-ust-yazi">Ödeme</span>
+    <h1 class="sb-baslik">Bilet al</h1>
+    <p>Bilgilerini gir, biletin saniyeler içinde hazır olsun.</p>
+</section>
+
+<section class="container sb-sayfa">
+    <div class="row g-4">
+        <div class="col-lg-7 order-2 order-lg-1 reveal">
+            @* Form elemanları HtmlHelper ile oluşturulur. Girilen bilgiler kaydedilir ve
+               Onay (/Bilet/Onay) ile Biletlerim (/Bilet/Biletlerim) sayfalarında görünür.
+               POST formlarda BeginForm, AntiForgery token'ını kendisi ekler. *@
+            @using (Html.BeginForm("Al", "Bilet", FormMethod.Post, new { @class = "sb-cam sb-panel sb-form" }))
+            {
+                @Html.HiddenFor(m => m.SeansId)
+                @Html.ValidationSummary(true, "", new { @class = "sb-hata mb-3" })
+
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6">
+                        @Html.LabelFor(m => m.AdSoyad, new { @class = "form-label" })
+                        @Html.TextBoxFor(m => m.AdSoyad, new { @class = "form-control sb-input", placeholder = "Örn. Ayşe Yılmaz" })
+                        @Html.ValidationMessageFor(m => m.AdSoyad, "", new { @class = "sb-hata" })
+                    </div>
+                    <div class="col-md-6">
+                        @Html.LabelFor(m => m.Eposta, new { @class = "form-label" })
+                        @Html.TextBoxFor(m => m.Eposta, new { type = "email", @class = "form-control sb-input", placeholder = "ornek@eposta.com" })
+                        @Html.ValidationMessageFor(m => m.Eposta, "", new { @class = "sb-hata" })
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <span class="form-label d-block">Bilet türü</span>
+                    <div class="sb-secenekler">
+                        <div class="sb-secenek">
+                            @Html.RadioButtonFor(m => m.BiletTuru, "Tam", new { id = "turTam" })
+                            <label for="turTam"><strong>Tam</strong><small>@seans.Fiyat.ToString("N0") ₺</small></label>
+                        </div>
+                        <div class="sb-secenek">
+                            @Html.RadioButtonFor(m => m.BiletTuru, "Öğrenci", new { id = "turOgrenci" })
+                            <label for="turOgrenci"><strong>Öğrenci</strong><small>%25 indirim</small></label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    @Html.LabelFor(m => m.Adet, new { @class = "form-label" })
+                    <div class="sb-sayac-girdi">
+                        <button type="button" data-adet="-1" aria-label="Azalt">−</button>
+                        @Html.TextBoxFor(m => m.Adet, new { type = "number", min = 1, max = 10, @class = "form-control sb-input", id = "adet" })
+                        <button type="button" data-adet="1" aria-label="Arttır">+</button>
+                    </div>
+                    @Html.ValidationMessageFor(m => m.Adet, "", new { @class = "sb-hata" })
+                </div>
+
+                <div class="sb-toplam">
+                    <span>Toplam tutar</span>
+                    <strong id="toplam" data-fiyat="@seans.Fiyat.ToString(System.Globalization.CultureInfo.InvariantCulture)">@seans.Fiyat.ToString("N2") ₺</strong>
+                </div>
+
+                <button type="submit" class="btn sb-btn w-100 mt-3 py-3">Ödemeyi tamamla →</button>
+            }
+        </div>
+
+        <div class="col-lg-5 order-1 order-lg-2 reveal">
+            <div class="sb-cam overflow-hidden">
+                <div class="sb-poster sb-poster-banner @film.AfisSinifi">
+                    <partial name="_AfisResmi" model="film" />
+                    <div class="sb-poster-ust">
+                        <span class="sb-chip-etiket">@film.Tur</span>
+                        <span class="sb-chip-etiket">@film.YasSiniri</span>
+                    </div>
+                    <span class="sb-poster-baslik">@film.Ad</span>
+                </div>
+                <div class="sb-panel">
+                    <ul class="sb-ozellik-listesi mt-0">
+                        <li><span>Tarih</span><strong>@seans.Baslangic.ToString("d MMMM ddd")</strong></li>
+                        <li><span>Saat</span><strong>@seans.Baslangic.ToString("HH:mm")</strong></li>
+                        <li><span>Salon</span><strong>@seans.Salon?.Ad</strong></li>
+                        <li><span>Süre</span><strong>@film.SureDakika dk</strong></li>
+                        <li><span>Birim fiyat</span><strong>@seans.Fiyat.ToString("N2") ₺</strong></li>
+                        <li><span>Boş koltuk</span><strong>@seans.BosKoltuk</strong></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

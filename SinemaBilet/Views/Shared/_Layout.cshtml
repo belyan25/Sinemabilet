@@ -1,0 +1,91 @@
+@{
+    var aktifController = ViewContext.RouteData.Values["controller"]?.ToString();
+    var aktifAction = ViewContext.RouteData.Values["action"]?.ToString();
+    string Aktif(string controller, string? action = null) =>
+        aktifController == controller && (action == null || aktifAction == action) ? "active" : "";
+}
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#07070b" />
+    <title>@ViewData["Title"] · SinemaBilet</title>
+    <script>document.documentElement.classList.add("js");</script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <div class="sb-aurora" aria-hidden="true"></div>
+    <div class="sb-izgara" aria-hidden="true"></div>
+
+    <nav class="navbar navbar-expand-lg sb-nav" id="anaNav">
+        <div class="container">
+            <div class="sb-nav-ic w-100">
+                <a class="sb-logo" asp-controller="Home" asp-action="Index">
+                    <span class="sb-logo-ikon">🎬</span> SinemaBilet
+                </a>
+                <button class="navbar-toggler sb-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#anaMenu"
+                        aria-controls="anaMenu" aria-expanded="false" aria-label="Menüyü aç/kapat">
+                    <span></span><span></span>
+                </button>
+                <div class="collapse navbar-collapse" id="anaMenu">
+                    <ul class="navbar-nav mx-auto">
+                        <li class="nav-item"><a class="nav-link @Aktif("Home", "Index")" asp-controller="Home" asp-action="Index">Ana Sayfa</a></li>
+                        <li class="nav-item"><a class="nav-link @Aktif("Filmler")" asp-controller="Filmler" asp-action="Index">Filmler</a></li>
+                        <li class="nav-item"><a class="nav-link @Aktif("Seanslar", "Index")" asp-controller="Seanslar" asp-action="Index">Seanslar</a></li>
+                        <li class="nav-item"><a class="nav-link @Aktif("Seanslar", "Salonlar")" asp-controller="Seanslar" asp-action="Salonlar">Salonlar</a></li>
+                        <li class="nav-item"><a class="nav-link @Aktif("Bilet", "Biletlerim")" asp-controller="Bilet" asp-action="Biletlerim">Biletlerim</a></li>
+                        <li class="nav-item"><a class="nav-link @Aktif("Home", "Hakkimizda")" asp-controller="Home" asp-action="Hakkimizda">Hakkımızda</a></li>
+                    </ul>
+                    <a class="btn sb-btn sb-btn-sm" asp-controller="Seanslar" asp-action="Index">Bilet Al →</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="sb-main">
+        @RenderBody()
+    </main>
+
+    <footer class="sb-footer">
+        <div class="container">
+            <div class="row gy-4">
+                <div class="col-lg-5">
+                    <div class="sb-logo mb-3"><span class="sb-logo-ikon">🎬</span> SinemaBilet</div>
+                    <p class="text-soluk mb-0 sb-footer-metin">Vizyondaki filmleri keşfet, seansını seç ve biletini saniyeler içinde al.</p>
+                </div>
+                <div class="col-6 col-lg-3">
+                    <h6>Keşfet</h6>
+                    <ul class="list-unstyled mb-0">
+                        <li><a asp-controller="Filmler" asp-action="Index">Filmler</a></li>
+                        <li><a asp-controller="Seanslar" asp-action="Index">Seanslar</a></li>
+                        <li><a asp-controller="Seanslar" asp-action="Salonlar">Salonlar</a></li>
+                        <li><a asp-controller="Home" asp-action="Hakkimizda">Hakkımızda</a></li>
+                    </ul>
+                </div>
+                <div class="col-6 col-lg-4">
+                    <h6>İletişim</h6>
+                    <ul class="list-unstyled text-soluk mb-0">
+                        <li>Merkez AVM, Kat 3</li>
+                        <li>0 (212) 000 00 00</li>
+                        <li>destek@sinemabilet.local</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="sb-footer-alt">
+                <span>&copy; @DateTime.Now.Year SinemaBilet</span>
+                <span>ASP.NET Core MVC ile yapıldı</span>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

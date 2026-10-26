@@ -1,0 +1,93 @@
+@model List<Film>
+@{
+    ViewData["Title"] = "Ana Sayfa";
+    var manset = Model[0];
+    var yigin = Model.Take(3).ToList();
+}
+
+<section class="sb-hero">
+    <div class="container">
+        <div class="row align-items-center gy-5">
+            <div class="col-lg-7 reveal">
+                <span class="sb-ust-yazi">IMDb'nin 1 numarası</span>
+                <h1 class="sb-hero-baslik">Büyük ekranda<br /><span class="gradyan-metin">@manset.Ad</span></h1>
+                <p class="sb-hero-ozet">@manset.Ozet</p>
+                <div class="sb-meta">
+                    <span class="sb-imdb"><b>IMDb</b> @manset.Puan.ToString("0.0")</span>
+                    <span>@manset.Tur</span>
+                    <span>@manset.Yil</span>
+                    <span>@manset.SureMetni</span>
+                    <span>@manset.YasSiniri</span>
+                </div>
+                <div class="d-flex flex-wrap gap-2">
+                    <a asp-controller="Filmler" asp-action="Detay" asp-route-id="@manset.Id" class="btn sb-btn">Hemen Bilet Al →</a>
+                    <a asp-controller="Filmler" asp-action="Index" class="btn sb-btn-cam">Tüm Filmler</a>
+                </div>
+                <div class="sb-istatistikler">
+                    <div class="sb-istatistik"><strong>@ViewBag.VizyondakiFilmSayisi</strong><span>IMDb klasiği</span></div>
+                    <div class="sb-istatistik"><strong>@ViewBag.BugunkuSeansSayisi</strong><span>bugünkü seans</span></div>
+                    <div class="sb-istatistik"><strong class="gradyan-metin">%25</strong><span>öğrenci indirimi</span></div>
+                </div>
+            </div>
+            <div class="col-lg-5 reveal">
+                <div class="sb-afis-yigini">
+                    @for (var i = 0; i < yigin.Count; i++)
+                    {
+                        var f = yigin[i];
+                        var sinif = i == 0 ? "p3" : i == 1 ? "p1" : "p2";
+                        <a asp-controller="Filmler" asp-action="Detay" asp-route-id="@f.Id"
+                           class="sb-poster @sinif @f.AfisSinifi @(f.AfisYolu != null ? "resimli" : "")">
+                            <partial name="_AfisResmi" model="f" />
+                            <div class="sb-poster-ust">
+                                <span class="sb-imdb"><b>IMDb</b> @f.Puan.ToString("0.0")</span>
+                                <span class="sb-chip-etiket">@f.YasSiniri</span>
+                            </div>
+                            <span class="sb-poster-baslik">@f.Ad</span>
+                        </a>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="container sb-sayfa pt-0">
+    <div class="sb-bolum-baslik reveal">
+        <div>
+            <span class="sb-ust-yazi">IMDb Top</span>
+            <h2 class="sb-baslik">En yüksek puanlılar</h2>
+        </div>
+        <a asp-controller="Filmler" asp-action="Index" class="sb-link">Tümünü gör <span>→</span></a>
+    </div>
+
+    <div class="sb-film-grid">
+        @foreach (var film in Model)
+        {
+            <partial name="_FilmKarti" model="film" />
+        }
+    </div>
+</section>
+
+<section class="container sb-sayfa pt-0">
+    @* ViewComponent: tüm filmlerden bilet alınabilecek en yakın 4 seans *@
+    @await Component.InvokeAsync("YaklasanSeanslar", new { adet = 4 })
+</section>
+
+<section class="container pb-5 mb-4">
+    <div class="sb-bolum-baslik reveal">
+        <div>
+            <span class="sb-ust-yazi">Nasıl çalışır?</span>
+            <h2 class="sb-baslik">Üç adımda biletin hazır</h2>
+        </div>
+    </div>
+    <div class="sb-bento">
+        <div class="sb-cam reveal"><span class="sb-adim-no">01</span><h3>Filmi seç</h3><p>Vizyondaki filmler arasından izlemek istediğini bul.</p></div>
+        <div class="sb-cam reveal"><span class="sb-adim-no">02</span><h3>Seansı seç</h3><p>Sana uygun gün, saat ve salonu belirle.</p></div>
+        <div class="sb-cam genis vurgulu reveal">
+            <span class="sb-adim-no">03</span>
+            <h3>Biletini al</h3>
+            <p class="mb-3">Bilgilerini gir, bilet kodun anında ekranında. Öğrenciysen %25 indirim otomatik uygulanır.</p>
+            <a asp-controller="Seanslar" asp-action="Index" class="btn sb-btn sb-btn-sm">Seanslara göz at →</a>
+        </div>
+    </div>
+</section>

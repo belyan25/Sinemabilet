@@ -1,0 +1,6 @@
+@model Film
+@* .sb-poster içine konur; afiş dosyası yoksa hiçbir şey basmaz ve renkli kutu görünür *@
+@if (Model.AfisYolu != null)
+{
+    <img class="sb-poster-img" src="@Model.AfisYolu" alt="@Model.Ad afişi" loading="lazy" />
+}

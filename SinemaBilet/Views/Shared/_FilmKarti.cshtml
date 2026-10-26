@@ -1,0 +1,21 @@
+@model Film
+
+<a asp-controller="Filmler" asp-action="Detay" asp-route-id="@Model.Id"
+   class="sb-film-kart reveal @(Model.Vizyonda ? "" : "yakinda")">
+    <div class="sb-poster @Model.AfisSinifi @(Model.AfisYolu != null ? "resimli" : "")">
+        <partial name="_AfisResmi" model="Model" />
+        <div class="sb-poster-ust">
+            <span class="sb-imdb"><b>IMDb</b> @Model.Puan.ToString("0.0")</span>
+            <span class="sb-chip-etiket">@Model.YasSiniri</span>
+        </div>
+        <span class="sb-poster-yil">@Model.Yil</span>
+        <span class="sb-poster-baslik">@Model.Ad</span>
+        <span class="sb-poster-cta btn sb-btn sb-btn-sm">Seansları Gör →</span>
+    </div>
+    <div>
+        <h3 class="sb-film-ad">@Model.Ad</h3>
+        <div class="sb-film-alt">
+            <span>@Model.Tur · @Model.Yil · @Model.SureMetni</span>
+        </div>
+    </div>
+</a>

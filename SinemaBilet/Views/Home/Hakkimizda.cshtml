@@ -1,0 +1,52 @@
+@{
+    ViewData["Title"] = "Hakkımızda";
+    var ozellikler = new[]
+    {
+        (Ikon: "🎟️", Baslik: "Online bilet", Metin: "Sıra beklemeden, dilediğin yerden saniyeler içinde bilet al."),
+        (Ikon: "🔊", Baslik: "Dolby Atmos", Metin: "Salonlarımızın çoğunda seni saran üç boyutlu ses deneyimi."),
+        (Ikon: "🍿", Baslik: "Taze mısır", Metin: "Her seans öncesi taze patlatılan mısır ve zengin büfe menüsü."),
+        (Ikon: "♿", Baslik: "Erişilebilirlik", Metin: "Tüm salonlarda engelli dostu koltuk ve giriş düzenlemeleri."),
+    };
+}
+
+<section class="container sb-sayfa-baslik reveal">
+    <span class="sb-ust-yazi">Hakkımızda</span>
+    <h1 class="sb-baslik">2010'dan beri şehrin<br /><span class="gradyan-metin">sinema buluşma noktası</span></h1>
+    <p>IMAX'ten 4DX'e, VIP salonlardan klasik salonlara kadar her zevke uygun bir sinema deneyimi sunuyoruz.</p>
+</section>
+
+<section class="container sb-sayfa">
+    <div class="sb-bento mb-5">
+        <div class="sb-cam genis vurgulu reveal">
+            <h3>Biz kimiz?</h3>
+            <p>SinemaBilet, sinema keyfini en iyi teknolojiyle buluşturmak için kuruldu. Online bilet platformumuz
+                sayesinde vizyondaki filmleri inceleyebilir, sana en uygun seansı seçebilir ve biletini kuyrukta
+                beklemeden alabilirsin.</p>
+        </div>
+        <div class="sb-cam reveal"><div class="sb-buyuk-sayi">@ViewBag.FilmSayisi</div><p>Vizyonda film</p></div>
+        <div class="sb-cam reveal"><div class="sb-buyuk-sayi">@ViewBag.SalonSayisi</div><p>Özel salon</p></div>
+        <div class="sb-cam reveal"><div class="sb-buyuk-sayi gradyan-metin">@ViewBag.ToplamKoltuk</div><p>Toplam koltuk</p></div>
+        <div class="sb-cam reveal"><div class="sb-buyuk-sayi">7/24</div><p>Online satış</p></div>
+        <div class="sb-cam genis reveal">
+            <h3>Misyonumuz</h3>
+            <p>Herkesin filmi en iyi koşullarda, en kolay yoldan izleyebilmesini sağlamak.</p>
+        </div>
+    </div>
+
+    <div class="sb-bolum-baslik reveal">
+        <div>
+            <span class="sb-ust-yazi">Ayrıcalıklar</span>
+            <h2 class="sb-baslik">Neden biz?</h2>
+        </div>
+    </div>
+    <div class="sb-bento">
+        @foreach (var o in ozellikler)
+        {
+            <div class="sb-cam reveal">
+                <div class="sb-ikon-kutu">@o.Ikon</div>
+                <h3>@o.Baslik</h3>
+                <p>@o.Metin</p>
+            </div>
+        }
+    </div>
+</section>

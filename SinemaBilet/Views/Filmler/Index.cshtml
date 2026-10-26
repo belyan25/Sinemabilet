@@ -1,0 +1,70 @@
+@model List<Film>
+@{
+    ViewData["Title"] = "Filmler";
+    var seciliTur = ViewBag.SeciliTur as string;
+    var ara = ViewBag.Ara as string;
+    var sirala = (string)ViewBag.Sirala;
+    var siralamalar = new[] { ("puan", "IMDb puanı"), ("populer", "En çok oy alan"), ("yeni", "En yeni"), ("eski", "En eski"), ("ad", "A → Z") };
+}
+
+<section class="container sb-sayfa-baslik reveal">
+    <span class="sb-ust-yazi">Film arşivi</span>
+    <h1 class="sb-baslik">Filmler</h1>
+    <p>IMDb'nin en sevilen @SinemaBilet.Data.SinemaVeri.Filmler.Count filmi beyaz perdede. Türe göre filtrele, ada ya da yönetmene göre ara.</p>
+</section>
+
+<section class="container sb-sayfa">
+    @* Tür filtreleri: modeldeki türlerden dinamik oluşur *@
+    <div class="sb-segment mb-3">
+        <a asp-action="Index" asp-route-ara="@ara" asp-route-sirala="@sirala" class="@(string.IsNullOrEmpty(seciliTur) ? "aktif" : "")">Tümü</a>
+        @foreach (var tur in (IEnumerable<string>)ViewBag.Turler)
+        {
+            <a asp-action="Index" asp-route-tur="@tur" asp-route-ara="@ara" asp-route-sirala="@sirala" class="@(tur == seciliTur ? "aktif" : "")">@tur</a>
+        }
+    </div>
+
+    <form method="get" asp-action="Index" class="sb-arac-cubugu">
+        @if (!string.IsNullOrEmpty(seciliTur))
+        {
+            <input type="hidden" name="tur" value="@seciliTur" />
+        }
+        <div class="sb-arama">
+            <span class="ikon">⌕</span>
+            <input type="search" name="ara" value="@ara" class="form-control sb-input" placeholder="Film, orijinal ad ya da yönetmen ara" />
+        </div>
+        <div class="d-flex align-items-center gap-2">
+            <label for="sirala" class="text-soluk small text-nowrap">Sırala</label>
+            <select id="sirala" name="sirala" class="form-select sb-input sb-select" data-otomatik-gonder>
+                @foreach (var (deger, metin) in siralamalar)
+                {
+                    <option value="@deger" selected="@(deger == sirala)">@metin</option>
+                }
+            </select>
+        </div>
+    </form>
+
+    <p class="text-soluk small mb-4">
+        <strong class="text-white">@Model.Count</strong> film listeleniyor
+        @if (!string.IsNullOrEmpty(seciliTur)) { <span>· Tür: <strong class="text-white">@seciliTur</strong></span> }
+        @if (!string.IsNullOrEmpty(ara)) { <span>· Arama: <strong class="text-white">"@ara"</strong></span> }
+    </p>
+
+    @if (Model.Count == 0)
+    {
+        <div class="sb-cam sb-panel text-center py-5">
+            <div class="display-5 mb-3">🔍</div>
+            <h2 class="h5 fw-bold">Aradığın kriterlere uygun film bulunamadı.</h2>
+            <p class="text-soluk">Farklı bir tür seç ya da aramayı temizle.</p>
+            <a asp-action="Index" class="btn sb-btn mt-2">Filtreleri temizle</a>
+        </div>
+    }
+    else
+    {
+        <div class="sb-film-grid">
+            @foreach (var film in Model)
+            {
+                <partial name="_FilmKarti" model="film" />
+            }
+        </div>
+    }
+</section>
