@@ -1,0 +1,44 @@
+@model Film
+@{
+    ViewData["Title"] = "Yeni Film Ekle";
+}
+
+<section class="container sb-sayfa-baslik reveal">
+    <div class="mb-3"><a asp-action="Index" class="sb-link">← Film yönetimine dön</a></div>
+    <span class="sb-ust-yazi">Ekle</span>
+    <h1 class="sb-baslik">Yeni film ekle</h1>
+    <p>Kaydettiğin film, Filmler tablosuna yeni bir satır olarak yazılır ve hemen sitede görünür.</p>
+</section>
+
+<section class="container sb-sayfa">
+    <div class="row g-4">
+        <div class="col-lg-8">
+            @* Tag helper form: POST formlarda AntiForgery token'ını kendisi ekler *@
+            <form asp-action="Ekle" method="post" class="sb-cam sb-panel sb-form">
+                <partial name="_FilmFormu" model="Model" />
+                <div class="sb-form-butonlar">
+                    <button type="submit" class="btn sb-btn">Filmi kaydet</button>
+                    <a asp-action="Index" class="btn sb-btn-cam">Vazgeç</a>
+                </div>
+            </form>
+        </div>
+        <div class="col-lg-4">
+            <div class="sb-cam sb-panel">
+                <span class="sb-ust-yazi">Veritabanında</span>
+                <h2 class="h5 fw-bold mt-2">Kaydet'e basınca ne olur?</h2>
+                <p class="text-soluk small">Controller <code>_db.Filmler.Add(film)</code> ve <code>_db.SaveChanges()</code> çağırır.
+                    EF Core bunu şu SQL komutuna çevirir:</p>
+                <pre class="sb-sql">INSERT INTO "Filmler"
+  ("Ad", "Tur", "Yil", "Puan", ...)
+VALUES
+  ('Yeni Film', 'Dram', 2024, 8.5, ...);</pre>
+                <p class="text-soluk small mb-0">Yeni satırın <code>Id</code> numarasını veritabanı verir.
+                    Kayıttan sonra listede o satır renkli gösterilir.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

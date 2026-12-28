@@ -1,0 +1,102 @@
+@model List<Film>
+@{
+    ViewData["Title"] = "Film Yönetimi";
+    var vurguId = ViewBag.VurguId as int?;
+    var bildirim = TempData["Bildirim"] as string;
+    var bildirimTuru = TempData["BildirimTuru"] as string ?? "basari";
+}
+
+<section class="container sb-sayfa-baslik reveal">
+    <span class="sb-ust-yazi">Yönetim paneli</span>
+    <h1 class="sb-baslik">Film yönetimi</h1>
+    <p>Bu tablo, veritabanındaki <strong class="text-white">Filmler</strong> tablosunun kendisidir.
+       Yeni film ekle, bilgilerini güncelle ya da sil; değişiklik anında veritabanına yazılır.</p>
+</section>
+
+<section class="container sb-sayfa">
+    @if (bildirim != null)
+    {
+        <div class="sb-bildirim sb-bildirim-@bildirimTuru" role="status">@bildirim</div>
+    }
+
+    <div class="sb-arac-cubugu">
+        <div class="sb-db-bilgi">
+            <span class="sb-chip-etiket">PostgreSQL</span>
+            <span><strong class="text-white">@Model.Count</strong> kayıt</span>
+            <code title="Veritabanı">@ViewBag.VeritabaniYolu</code>
+        </div>
+        <a asp-action="Ekle" class="btn sb-btn sb-btn-sm">+ Yeni film ekle</a>
+        <a asp-action="Raporlar" class="btn sb-btn-cam sb-btn-sm">Satış raporları</a>
+        <form asp-action="Cikis" method="post">
+            <button type="submit" class="btn sb-btn-cam sb-btn-sm">Çıkış yap</button>
+        </form>
+    </div>
+
+    @if (Model.Count == 0)
+    {
+        <div class="sb-cam sb-panel text-center py-5">
+            <p class="mb-3">Filmler tablosu boş.</p>
+            <a asp-action="Ekle" class="btn sb-btn sb-btn-sm">İlk filmi ekle →</a>
+        </div>
+    }
+    else
+    {
+        <div class="sb-cam sb-tablo-kap">
+            <table class="sb-tablo sb-yonetim-tablo">
+                <thead>
+                    <tr>
+                        <th>Id</th>
+                        <th>Film</th>
+                        <th>Tür</th>
+                        <th>Yıl</th>
+                        <th>Puan</th>
+                        <th>Yaş</th>
+                        <th>Durum</th>
+                        <th class="text-end">İşlem</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var f in Model)
+                    {
+                        <tr id="film-@f.Id" class="@(f.Id == vurguId ? "vurgulu" : "")">
+                            <td class="id">@f.Id</td>
+                            <td class="film">
+                                <a asp-controller="Filmler" asp-action="Detay" asp-route-id="@f.Id" class="sb-tablo-film">
+                                    @if (f.AfisYolu != null)
+                                    {
+                                        <img class="sb-mini-afis" src="@f.AfisYolu" alt="" loading="lazy" />
+                                    }
+                                    else
+                                    {
+                                        <span class="sb-mini-afis @f.AfisSinifi"></span>
+                                    }
+                                    <span>@f.Ad<small>@f.Yonetmen</small></span>
+                                </a>
+                            </td>
+                            <td class="tur"><span class="sb-tur">@f.Tur</span></td>
+                            <td class="ek">@f.Yil</td>
+                            <td class="ek">@f.Puan.ToString("0.0")</td>
+                            <td class="ek">@f.YasSiniri</td>
+                            <td class="durum">
+                                @if (f.Vizyonda)
+                                {
+                                    <span class="sb-durum sb-durum-yesil">Vizyonda</span>
+                                }
+                                else
+                                {
+                                    <span class="sb-durum sb-durum-gri">Vizyonda değil</span>
+                                }
+                            </td>
+                            <td class="islem">
+                                <div class="sb-islemler">
+                                    <a asp-action="Duzenle" asp-route-id="@f.Id" class="btn sb-btn-cam sb-btn-xs">✎ Düzenle</a>
+                                    <a asp-action="Sil" asp-route-id="@f.Id" class="btn sb-btn-cam sb-btn-xs sb-tehlike">Sil</a>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

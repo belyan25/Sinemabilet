@@ -9,11 +9,16 @@ namespace SinemaBilet.ViewComponents
     // Görünümü: Views/Shared/Components/YaklasanSeanslar/Default.cshtml
     public class YaklasanSeanslarViewComponent : ViewComponent
     {
+        private readonly SinemaDbContext _db;
+
+        public YaklasanSeanslarViewComponent(SinemaDbContext db) => _db = db;
+
         public IViewComponentResult Invoke(int adet = 4, string? tur = null)
         {
-            var seanslar = SinemaVeri.SeanslariGetir()
-                .Where(s => s.Baslangic >= DateTime.Now && s.BosKoltuk > 0)
-                .Where(s => string.IsNullOrEmpty(tur) || s.Film?.Tur == tur)
+            var simdi = SinemaVeri.Simdi;
+            var seanslar = SinemaVeri.SeanslariGetir(_db)
+                .Where(s => s.Baslangic >= simdi && s.BosKoltuk > 0)
+                .Where(s => string.IsNullOrEmpty(tur) || (s.Film != null && s.Film.Tur == tur))
                 .Take(adet)
                 .ToList();
 

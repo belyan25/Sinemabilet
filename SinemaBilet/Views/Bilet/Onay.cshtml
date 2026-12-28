@@ -7,7 +7,7 @@
     <div class="text-center mb-5">
         <div class="sb-onay-ikon">✓</div>
         <h1 class="sb-baslik">Biletin hazır!</h1>
-        <p class="text-soluk mt-2">Bilet detayları <strong class="text-white">@TempData["Eposta"]</strong> adresine gönderildi.</p>
+        <p class="text-soluk mt-2">Biletini daha sonra görüntülemek için bilet kodunu sakla.</p>
     </div>
 
     <div class="sb-bilet">
@@ -17,17 +17,17 @@
                 <img class="sb-bilet-arka" src="@seans.Film.AfisYolu" alt="" />
             }
             <span class="sb-chip-etiket">@seans?.Film?.Tur</span>
-            <h2>@seans?.Film?.Ad</h2>
+            <h2>@TempData["FilmAdi"]</h2>
             <div class="sb-bilet-detay">
-                <div><span>Tarih</span><strong>@seans?.Baslangic.ToString("d MMM")</strong></div>
-                <div><span>Saat</span><strong>@seans?.Baslangic.ToString("HH:mm")</strong></div>
-                <div><span>Salon</span><strong>@seans?.Salon?.Ad</strong></div>
+                <div><span>Tarih</span><strong>@TempData["Tarih"]</strong></div>
+                <div><span>Saat</span><strong>@TempData["Saat"]</strong></div>
+                <div><span>Salon</span><strong>@TempData["SalonAdi"]</strong></div>
                 <div><span>Yolcu</span><strong>@TempData["AdSoyad"]</strong></div>
             </div>
         </div>
         <div class="sb-bilet-sag">
             <span>Bilet kodu</span>
-            <strong class="sb-bilet-kod">@TempData["BiletKodu"]</strong>
+            <strong class="sb-bilet-kod text-break">@TempData["BiletKodu"]</strong>
             <span>@TempData["Adet"] × @TempData["BiletTuru"]</span>
             <strong class="sb-bilet-tutar">@TempData["Toplam"] ₺</strong>
             <div class="sb-barkod" aria-hidden="true"></div>

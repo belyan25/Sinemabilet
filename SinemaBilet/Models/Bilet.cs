@@ -1,8 +1,11 @@
 namespace SinemaBilet.Models
 {
-    // Satılan bilet. App_Data/biletler.json dosyasında saklanır.
+    // Satılan bilet. Veritabanındaki "Biletler" tablosunun bir satırı.
+    // Film adı, salon ve seans saati bilet kesildiği anki haliyle saklanır;
+    // film sonradan güncellense ya da silinse de bilet kaydı değişmez.
     public class Bilet
     {
+        public int Id { get; set; }
         public string Kod { get; set; } = "";
         public DateTime SatisZamani { get; set; }
 

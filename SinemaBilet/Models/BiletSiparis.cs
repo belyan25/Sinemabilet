@@ -13,6 +13,7 @@ namespace SinemaBilet.Models
 
         [Required(ErrorMessage = "E-posta zorunludur.")]
         [EmailAddress(ErrorMessage = "Geçerli bir e-posta girin.")]
+        [StringLength(254, ErrorMessage = "E-posta en fazla 254 karakter olabilir.")]
         [Display(Name = "E-posta")]
         public string Eposta { get; set; } = "";
 
@@ -21,6 +22,8 @@ namespace SinemaBilet.Models
         public int Adet { get; set; } = 1;
 
         [Display(Name = "Bilet Türü")]
+        [RegularExpression("^(Tam|Öğrenci)$", ErrorMessage = "Geçerli bir bilet türü seçin.")]
+        [Required(ErrorMessage = "Bilet türü zorunludur.")]
         public string BiletTuru { get; set; } = "Tam";
     }
 }

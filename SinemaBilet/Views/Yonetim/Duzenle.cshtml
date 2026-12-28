@@ -1,0 +1,42 @@
+@model Film
+@{
+    ViewData["Title"] = "Filmi Düzenle";
+}
+
+<section class="container sb-sayfa-baslik reveal">
+    <div class="mb-3"><a asp-action="Index" class="sb-link">← Film yönetimine dön</a></div>
+    <span class="sb-ust-yazi">Güncelle · Id @Model.Id</span>
+    <h1 class="sb-baslik">Filmi düzenle</h1>
+    <p>Değiştirdiğin alanlar Filmler tablosundaki <strong class="text-white">Id = @Model.Id</strong> satırına yazılır.</p>
+</section>
+
+<section class="container sb-sayfa">
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <form asp-action="Duzenle" asp-route-id="@Model.Id" method="post" class="sb-cam sb-panel sb-form">
+                <partial name="_FilmFormu" model="Model" />
+                <div class="sb-form-butonlar">
+                    <button type="submit" class="btn sb-btn">Değişiklikleri kaydet</button>
+                    <a asp-action="Index" class="btn sb-btn-cam">Vazgeç</a>
+                </div>
+            </form>
+        </div>
+        <div class="col-lg-4">
+            <div class="sb-cam sb-panel">
+                <span class="sb-ust-yazi">Veritabanında</span>
+                <h2 class="h5 fw-bold mt-2">Kaydet'e basınca ne olur?</h2>
+                <p class="text-soluk small">Controller kaydı <code>_db.Filmler.Find(@Model.Id)</code> ile okur, formdaki değerleri üzerine yazar
+                    ve <code>_db.SaveChanges()</code> çağırır. EF Core yalnızca <strong class="text-white">değişen</strong> sütunları günceller:</p>
+                <pre class="sb-sql">UPDATE "Filmler"
+SET "Puan" = 9.0, ...
+WHERE "Id" = @Model.Id;</pre>
+                <p class="text-soluk small mb-0">Hangi sütunların değiştiği kayıttan sonra listede yazılır.</p>
+                <a asp-controller="Filmler" asp-action="Detay" asp-route-id="@Model.Id" class="sb-link mt-3">Filmin sayfasını gör <span>→</span></a>
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

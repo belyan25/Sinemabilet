@@ -16,7 +16,7 @@
         <div class="sb-segment">
             @for (var g = 0; g < (int)ViewBag.GunSayisi; g++)
             {
-                var gunAdi = g switch { 0 => "Bugün", 1 => "Yarın", _ => DateTime.Today.AddDays(g).ToString("dddd") };
+                var gunAdi = g switch { 0 => "Bugün", 1 => "Yarın", _ => SinemaVeri.Simdi.Date.AddDays(g).ToString("dddd") };
                 <a asp-action="Index" asp-route-gun="@g" class="@(gun == g ? "aktif" : "")">@gunAdi</a>
             }
         </div>
@@ -50,7 +50,7 @@
                 <tbody>
                     @foreach (var s in Model)
                     {
-                        var gecti = s.Baslangic < DateTime.Now;
+                        var gecti = s.Baslangic < SinemaVeri.Simdi;
                         var film = s.Film!;
                         <tr class="@(gecti ? "gecti" : "")">
                             <td class="saat"><span class="sb-saat">@s.Baslangic.ToString("HH:mm")</span></td>

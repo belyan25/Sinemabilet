@@ -1,41 +1,42 @@
 @model List<Bilet>
 @{
     ViewData["Title"] = "Biletlerim";
-    var eposta = ViewBag.Eposta as string;
+    var mesaj = TempData["BiletAramaMesaji"] as string;
 }
 
 <section class="container sb-sayfa-baslik reveal">
     <span class="sb-ust-yazi">Hesabım</span>
     <h1 class="sb-baslik">Biletlerim</h1>
-    <p>Bilet alırken kullandığın e-posta adresiyle satın aldığın tüm biletleri gör.</p>
+    <p>Bir bileti görüntülemek için satın alırken kullandığın e-posta adresini ve bilet kodunu gir.</p>
 </section>
 
 <section class="container sb-sayfa">
-    @* Form HtmlHelper ile: GET ile gönderilir, adres /Bilet/Biletlerim?eposta=... olur *@
-    @using (Html.BeginForm("Biletlerim", "Bilet", FormMethod.Get, new { @class = "sb-arac-cubugu" }))
-    {
+    <form asp-action="Biletlerim" method="post" class="sb-arac-cubugu">
         <div class="sb-arama">
             <span class="ikon">✉</span>
-            @Html.TextBox("eposta", eposta, new { type = "email", @class = "form-control sb-input", placeholder = "ornek@eposta.com", required = "required" })
+            <input name="eposta" type="email" aria-label="E-posta" class="form-control sb-input"
+                   placeholder="ornek@eposta.com" maxlength="254" required />
         </div>
-        <button type="submit" class="btn sb-btn sb-btn-sm">Biletleri göster</button>
-    }
+        <input name="kod" aria-label="Bilet kodu" class="form-control sb-input w-auto"
+               placeholder="Bilet kodu" maxlength="80" required />
+        <button type="submit" class="btn sb-btn sb-btn-sm">Bileti göster</button>
+    </form>
 
-    @if (string.IsNullOrWhiteSpace(eposta))
+    @if (mesaj != null)
+    {
+        <div class="sb-bildirim sb-bildirim-hata" role="status">@mesaj</div>
+    }
+    @if (Model.Count == 0 && mesaj == null)
     {
         <div class="sb-cam sb-panel text-center py-5">
-            <p class="mb-0">Biletlerini görmek için e-posta adresini yaz.</p>
+            <p class="mb-0">Bu tarayıcıda kayıtlı bilet yok.</p>
         </div>
     }
-    else if (Model.Count == 0)
+    @if (Model.Count > 0)
     {
-        <div class="sb-cam sb-panel text-center py-5">
-            <p class="mb-3"><strong class="text-white">@eposta</strong> adresine ait bilet bulunamadı.</p>
-            <a asp-controller="Seanslar" asp-action="Index" class="btn sb-btn sb-btn-sm">Bilet al →</a>
-        </div>
-    }
-    else
-    {
+        <form asp-action="BiletleriUnut" method="post" class="mb-3">
+            <button type="submit" class="btn sb-btn-cam sb-btn-sm">Bu tarayıcıdaki biletleri unut</button>
+        </form>
         <p class="text-soluk small mb-3">
             <strong class="text-white">@Model.Count</strong> bilet ·
             <strong class="text-white">@Model.Sum(b => b.Adet)</strong> koltuk ·
@@ -58,9 +59,9 @@
                 <tbody>
                     @foreach (var b in Model)
                     {
-                        var gecti = b.SeansBaslangic < DateTime.Now;
+                        var gecti = b.SeansBaslangic < SinemaVeri.Simdi;
                         <tr class="@(gecti ? "gecti" : "")">
-                            <td class="text-nowrap"><strong>@b.Kod</strong></td>
+                            <td class="text-break"><strong>@b.Kod</strong></td>
                             <td>@b.FilmAdi<small class="d-block text-soluk">@b.AdSoyad</small></td>
                             <td class="text-nowrap">@b.SeansBaslangic.ToString("d MMM ddd, HH:mm")</td>
                             <td class="text-nowrap">@b.SalonAdi</td>

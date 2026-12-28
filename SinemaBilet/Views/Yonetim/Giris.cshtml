@@ -1,0 +1,17 @@
+@{
+    ViewData["Title"] = "Yönetim Girişi";
+}
+
+<section class="container sb-sayfa-baslik">
+    <h1 class="sb-baslik">Yönetim girişi</h1>
+</section>
+<section class="container sb-sayfa">
+    <form asp-action="Giris" method="post" class="sb-cam sb-panel col-lg-5">
+        <input type="hidden" name="returnUrl" value="@ViewBag.Donus" />
+        <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
+        <label for="parola" class="form-label">Yönetim parolası</label>
+        <input id="parola" name="parola" type="password" autocomplete="current-password"
+               class="form-control sb-input mb-3" required maxlength="512" />
+        <button type="submit" class="btn sb-btn">Giriş yap</button>
+    </form>
+</section>

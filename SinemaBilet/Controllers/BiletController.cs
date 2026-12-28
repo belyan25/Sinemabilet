@@ -1,102 +1,148 @@
+using System.Text.Json;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
+using Microsoft.EntityFrameworkCore;
+using Npgsql;
 using SinemaBilet.Data;
 using SinemaBilet.Models;
 
-namespace SinemaBilet.Controllers
+namespace SinemaBilet.Controllers;
+
+public sealed class BiletController(SinemaDbContext db, IDataProtectionProvider koruma, IWebHostEnvironment ortam) : Controller
 {
-    public class BiletController : Controller
+    private const string BiletCerezi = "sb_biletler";
+    private readonly ITimeLimitedDataProtector _koruma = koruma.CreateProtector("SinemaBilet.Biletlerim.v1").ToTimeLimitedDataProtector();
+    private sealed record BiletAnahtari(string Eposta, string Kod);
+
+    [HttpGet]
+    public IActionResult Biletlerim()
     {
-        // Öğrenci bileti indirimi
-        private const decimal OgrenciIndirimi = 0.25m;
+        var biletler = KayitliBiletler()
+            .Select(anahtar => BiletGetir(anahtar.Eposta, anahtar.Kod))
+            .OfType<Bilet>()
+            .OrderByDescending(bilet => bilet.SatisZamani)
+            .ToList();
+        return View(biletler);
+    }
 
-        // Son bilet alınan e-postayı tarayıcıda hatırlayan çerez
-        private const string EpostaCerezi = "sb_eposta";
-
-        // /Bilet/Biletlerim?eposta=ornek@eposta.com
-        public IActionResult Biletlerim(string? eposta)
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    [EnableRateLimiting("kimlik")]
+    public IActionResult Biletlerim(string? eposta, string? kod)
+    {
+        var bilet = eposta is { Length: > 0 and <= 254 } && kod is { Length: > 0 and <= 80 }
+            ? BiletGetir(eposta.Trim(), kod.Trim().ToUpperInvariant()) : null;
+        if (bilet is null)
         {
-            eposta = string.IsNullOrWhiteSpace(eposta) ? Request.Cookies[EpostaCerezi] : eposta.Trim();
+            TempData["BiletAramaMesaji"] = "Bu e-posta ve bilet koduyla eşleşen kayıt bulunamadı.";
+        }
+        else
+        {
+            BiletiHatirla(bilet);
+        }
+        return RedirectToAction(nameof(Biletlerim));
+    }
 
-            ViewBag.Eposta = eposta;
-            var biletler = string.IsNullOrWhiteSpace(eposta) ? new List<Bilet>() : BiletDeposu.EpostayaGore(eposta);
-            return View(biletler);
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public IActionResult BiletleriUnut()
+    {
+        Response.Cookies.Delete(BiletCerezi, new CookieOptions { Path = Url.Action(nameof(Biletlerim))! });
+        return RedirectToAction(nameof(Biletlerim));
+    }
+
+    [HttpGet]
+    public IActionResult Al(int id)
+    {
+        var seans = SinemaVeri.SeansGetir(db, id);
+        if (seans is null) return RedirectToAction("Index", "Seanslar");
+        if (seans.Baslangic <= SinemaVeri.Simdi || seans.BosKoltuk == 0)
+            return RedirectToAction("Detay", "Filmler", new { id = seans.FilmId });
+
+        ViewBag.Seans = seans;
+        return View(new BiletSiparis { SeansId = id });
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public IActionResult Al(BiletSiparis siparis)
+    {
+        var seans = SinemaVeri.SeansGetir(db, siparis.SeansId);
+        if (seans is null) return RedirectToAction("Index", "Seanslar");
+
+        ViewBag.Seans = seans;
+        if (!ModelState.IsValid) return View(siparis);
+
+        var kod = $"SB-{Guid.NewGuid():N}".ToUpperInvariant();
+        var eposta = siparis.Eposta.Trim().ToLowerInvariant();
+        var adSoyad = siparis.AdSoyad.Trim();
+        if (adSoyad.Length < 3)
+        {
+            ModelState.AddModelError(nameof(siparis.AdSoyad), "Ad soyad en az 3 karakter olmalıdır.");
+            return View(siparis);
+        }
+        try
+        {
+            db.Database.ExecuteSqlInterpolated($"""
+                CALL sinema.bilet_sat({siparis.SeansId}, {eposta}, {adSoyad}, {siparis.Adet}, {siparis.BiletTuru}, {kod})
+                """);
+        }
+        catch (PostgresException hata) when (hata.SqlState == "SB001")
+        {
+            ModelState.AddModelError(nameof(siparis.Adet), "Bu seans artık satışta değil veya yeterli koltuk kalmadı.");
+            ViewBag.Seans = SinemaVeri.SeansGetir(db, siparis.SeansId) ?? seans;
+            return View(siparis);
         }
 
-        [HttpGet]
-        public IActionResult Al(int id)
-        {
-            var seans = SinemaVeri.SeansGetir(id);
-            if (seans == null) return RedirectToAction("Index", "Seanslar");
-            if (!SatistaMi(seans)) return RedirectToAction("Detay", "Filmler", new { id = seans.FilmId });
+        var bilet = BiletGetir(eposta, kod) ?? throw new InvalidOperationException("Satılan bilet bulunamadı.");
+        BiletiHatirla(bilet);
+        TempData["BiletKodu"] = bilet.Kod;
+        TempData["AdSoyad"] = bilet.AdSoyad;
+        TempData["FilmAdi"] = bilet.FilmAdi;
+        TempData["SalonAdi"] = bilet.SalonAdi;
+        TempData["Tarih"] = bilet.SeansBaslangic.ToString("d MMM");
+        TempData["Saat"] = bilet.SeansBaslangic.ToString("HH:mm");
+        TempData["Adet"] = bilet.Adet;
+        TempData["BiletTuru"] = bilet.BiletTuru;
+        TempData["Toplam"] = bilet.Toplam.ToString("N2");
+        TempData["SeansId"] = seans.Id;
+        return RedirectToAction(nameof(Onay));
+    }
 
-            ViewBag.Seans = seans;
-            return View(new BiletSiparis { SeansId = id });
+    public IActionResult Onay()
+    {
+        if (TempData["SeansId"] is not int seansId) return RedirectToAction(nameof(Biletlerim));
+        ViewBag.Seans = SinemaVeri.SeansGetir(db, seansId);
+        return View();
+    }
+
+    private Bilet? BiletGetir(string eposta, string kod) =>
+        db.Set<Bilet>().FromSqlInterpolated($"SELECT * FROM sinema.bilet_getir({eposta.ToLowerInvariant()}, {kod})").SingleOrDefault();
+
+    private List<BiletAnahtari> KayitliBiletler()
+    {
+        if (!Request.Cookies.TryGetValue(BiletCerezi, out var deger)) return [];
+        try
+        {
+            return JsonSerializer.Deserialize<List<BiletAnahtari>>(_koruma.Unprotect(deger)) ?? [];
         }
-
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public IActionResult Al(BiletSiparis siparis)
+        catch (System.Security.Cryptography.CryptographicException)
         {
-            var seans = SinemaVeri.SeansGetir(siparis.SeansId);
-            if (seans == null) return RedirectToAction("Index", "Seanslar");
-            if (seans.Baslangic < DateTime.Now) return RedirectToAction("Detay", "Filmler", new { id = seans.FilmId });
+            return [];
+        }
+    }
 
-            if (siparis.Adet > seans.BosKoltuk)
-                ModelState.AddModelError(nameof(siparis.Adet), $"Bu seansta yalnızca {seans.BosKoltuk} boş koltuk kaldı.");
-
-            if (!ModelState.IsValid)
+    private void BiletiHatirla(Bilet bilet)
+    {
+        var anahtarlar = KayitliBiletler().Where(a => a.Kod != bilet.Kod)
+            .Prepend(new BiletAnahtari(bilet.Eposta, bilet.Kod)).Take(5);
+        var sure = TimeSpan.FromDays(30);
+        Response.Cookies.Append(BiletCerezi, _koruma.Protect(JsonSerializer.Serialize(anahtarlar), sure),
+            new CookieOptions
             {
-                ViewBag.Seans = seans;
-                return View(siparis);
-            }
-
-            var birimFiyat = siparis.BiletTuru == "Öğrenci" ? seans.Fiyat * (1 - OgrenciIndirimi) : seans.Fiyat;
-            seans.BosKoltuk -= siparis.Adet;
-
-            var bilet = new Bilet
-            {
-                Kod = $"SB-{seans.Id:D3}-{Random.Shared.Next(10000, 99999)}",
-                SatisZamani = DateTime.Now,
-                SeansId = seans.Id,
-                FilmAdi = seans.Film?.Ad ?? "",
-                SalonAdi = seans.Salon?.Ad ?? "",
-                SeansBaslangic = seans.Baslangic,
-                AdSoyad = siparis.AdSoyad,
-                Eposta = siparis.Eposta,
-                Adet = siparis.Adet,
-                BiletTuru = siparis.BiletTuru,
-                BirimFiyat = birimFiyat,
-                Toplam = birimFiyat * siparis.Adet,
-            };
-            BiletDeposu.Ekle(bilet);
-
-            // Biletlerim sayfası bu tarayıcıda e-postayı tekrar sormasın
-            Response.Cookies.Append(EpostaCerezi, bilet.Eposta, new CookieOptions
-            {
-                Expires = DateTimeOffset.Now.AddDays(30),
-                HttpOnly = true,
-                IsEssential = true,
+                HttpOnly = true, Secure = !ortam.IsDevelopment() || Request.IsHttps,
+                SameSite = SameSiteMode.Lax, MaxAge = sure, Path = Url.Action(nameof(Biletlerim))!
             });
-
-            TempData["BiletKodu"] = bilet.Kod;
-            TempData["AdSoyad"] = bilet.AdSoyad;
-            TempData["Eposta"] = bilet.Eposta;
-            TempData["Adet"] = bilet.Adet;
-            TempData["BiletTuru"] = bilet.BiletTuru;
-            TempData["Toplam"] = bilet.Toplam.ToString("N2");
-            TempData["SeansId"] = seans.Id;
-
-            return RedirectToAction(nameof(Onay));
-        }
-
-        private static bool SatistaMi(Seans seans) => seans.Baslangic >= DateTime.Now && seans.BosKoltuk > 0;
-
-        public IActionResult Onay()
-        {
-            if (TempData["SeansId"] is not int seansId) return RedirectToAction("Index", "Home");
-
-            ViewBag.Seans = SinemaVeri.SeansGetir(seansId);
-            return View();
-        }
     }
 }

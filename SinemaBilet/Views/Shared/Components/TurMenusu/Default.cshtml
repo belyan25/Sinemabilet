@@ -1,0 +1,15 @@
+@model List<TurOzeti>
+
+<div class="sb-bolum-baslik reveal">
+    <div>
+        <span class="sb-ust-yazi">Keşfet</span>
+        <h2 class="sb-baslik">Türlere göz at</h2>
+    </div>
+</div>
+
+<div class="sb-segment reveal">
+    @foreach (var t in Model)
+    {
+        <partial name="_TurEtiketi" model="t" />
+    }
+</div>

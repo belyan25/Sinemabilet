@@ -22,6 +22,18 @@ exit /b 1
 :calistir
 set DOTNET_CLI_TELEMETRY_OPTOUT=1
 set DOTNET_NOLOGO=1
+set "SINEMA_PG=%LOCALAPPDATA%\SinemaBilet\PostgreSQL17"
+if not exist "%SINEMA_PG%\data\PG_VERSION" goto web
+"%SINEMA_PG%\pgsql\bin\pg_ctl.exe" -D "%SINEMA_PG%\data" status >nul 2>nul
+if not errorlevel 1 goto web
+"%SINEMA_PG%\pgsql\bin\pg_ctl.exe" -D "%SINEMA_PG%\data" -l "%SINEMA_PG%\postgres.log" -w start
+if errorlevel 1 (
+    echo [HATA] Yerel PostgreSQL baslatilamadi.
+    pause
+    exit /b 1
+)
+
+:web
 echo.
 echo  ==============================================
 echo    SinemaBilet baslatiliyor...

@@ -1,0 +1,8 @@
+@model TurOzeti
+@* Tek bir tür etiketi: tıklanınca Filmler sayfasını o türe göre filtreler.
+   TurMenusu ViewComponent'inde kullanılır. *@
+
+<a asp-controller="Filmler" asp-action="Index" asp-route-tur="@Model.Tur"
+   class="@(Model.Secili ? "aktif" : "")">
+    @Model.Tur <span class="text-soluk">(@Model.FilmSayisi)</span>
+</a>

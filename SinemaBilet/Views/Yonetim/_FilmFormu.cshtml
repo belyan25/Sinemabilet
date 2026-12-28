@@ -1,0 +1,87 @@
+@model Film
+@using SinemaBilet.Data
+@* Ekle ve Düzenle sayfalarının ortak form alanları (partial). <form> etiketi çağıran sayfadadır.
+   Alanlar tag helper ile yazıldı: asp-for etiketi, Film modelindeki [Display] adını ve
+   [Required]/[Range] kurallarını (tarayıcıda doğrulama için) kendisi ekler. *@
+
+<div asp-validation-summary="ModelOnly" class="sb-hata mb-3"></div>
+
+<div class="row g-3">
+    <div class="col-md-6">
+        <label asp-for="Ad" class="form-label"></label>
+        <input asp-for="Ad" class="form-control sb-input" placeholder="ör. Esaretin Bedeli" />
+        <span asp-validation-for="Ad" class="sb-hata"></span>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="OrijinalAd" class="form-label"></label>
+        <input asp-for="OrijinalAd" class="form-control sb-input" placeholder="Boş bırakılırsa film adı yazılır" />
+        <span asp-validation-for="OrijinalAd" class="sb-hata"></span>
+    </div>
+
+    <div class="col-md-4">
+        <label asp-for="Tur" class="form-label"></label>
+        <select asp-for="Tur" asp-items="@(new SelectList(FilmTohumu.Turler))" class="form-select sb-input">
+            <option value="">Tür seçin</option>
+        </select>
+        <span asp-validation-for="Tur" class="sb-hata"></span>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="YasSiniri" class="form-label"></label>
+        <select asp-for="YasSiniri" asp-items="@(new SelectList(FilmTohumu.YasSinirlari))" class="form-select sb-input">
+            <option value="">Yaş sınırı seçin</option>
+        </select>
+        <span asp-validation-for="YasSiniri" class="sb-hata"></span>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="Yil" class="form-label"></label>
+        <input asp-for="Yil" class="form-control sb-input" />
+        <span asp-validation-for="Yil" class="sb-hata"></span>
+    </div>
+
+    <div class="col-md-4">
+        <label asp-for="SureDakika" class="form-label"></label>
+        <input asp-for="SureDakika" class="form-control sb-input" min="1" max="600" />
+        <span asp-validation-for="SureDakika" class="sb-hata"></span>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="Puan" class="form-label"></label>
+        <input asp-for="Puan" class="form-control sb-input" inputmode="decimal" placeholder="ör. 8,5" />
+        <span asp-validation-for="Puan" class="sb-hata"></span>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="OySayisi" class="form-label"></label>
+        <input asp-for="OySayisi" class="form-control sb-input" min="0" />
+        <span asp-validation-for="OySayisi" class="sb-hata"></span>
+    </div>
+
+    <div class="col-md-6">
+        <label asp-for="Yonetmen" class="form-label"></label>
+        <input asp-for="Yonetmen" class="form-control sb-input" placeholder="ör. Christopher Nolan" />
+        <span asp-validation-for="Yonetmen" class="sb-hata"></span>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="ImdbId" class="form-label"></label>
+        <input asp-for="ImdbId" class="form-control sb-input" placeholder="ör. tt0111161 (isteğe bağlı)" />
+        <span asp-validation-for="ImdbId" class="sb-hata"></span>
+    </div>
+
+    <div class="col-12">
+        <label asp-for="Ozet" class="form-label"></label>
+        <textarea asp-for="Ozet" class="form-control sb-input" rows="3" placeholder="Filmin kısa özeti (10-500 karakter)"></textarea>
+        <span asp-validation-for="Ozet" class="sb-hata"></span>
+    </div>
+
+    <div class="col-12">
+        <label asp-for="AfisYolu" class="form-label"></label>
+        <input asp-for="AfisYolu" class="form-control sb-input" placeholder="https://... ya da /img/afis/tt0111161.jpg (isteğe bağlı)" />
+        <small class="sb-ipucu">Boş bırakırsan, IMDb koduna ait afiş <code>wwwroot/img/afis</code> klasöründe varsa o kullanılır; yoksa türe göre renkli bir kutu gösterilir.</small>
+        <span asp-validation-for="AfisYolu" class="sb-hata"></span>
+    </div>
+
+    <div class="col-12">
+        <div class="form-check form-switch sb-anahtar">
+            <input asp-for="Vizyonda" class="form-check-input" role="switch" />
+            <label asp-for="Vizyonda" class="form-check-label">Vizyonda <small>(ana sayfada gösterilir)</small></label>
+        </div>
+    </div>
+</div>

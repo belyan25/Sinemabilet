@@ -2,7 +2,7 @@
 @* Tek bir seansın kartı. Film detayında ve YaklasanSeanslar ViewComponent'inde kullanılır.
    ViewData["FilmAdiGoster"] = true ise kartta film adı da yazar (birden çok filmin seansı listelenirken). *@
 @{
-    var gecti = Model.Baslangic < DateTime.Now;
+    var gecti = Model.Baslangic < SinemaVeri.Simdi;
     var filmAdiGoster = ViewData["FilmAdiGoster"] as bool? == true;
 }
 

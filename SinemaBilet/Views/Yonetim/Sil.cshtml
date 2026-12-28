@@ -1,0 +1,49 @@
+@model Film
+@{
+    ViewData["Title"] = "Filmi Sil";
+    var seansSayisi = (int)ViewBag.SeansSayisi;
+}
+
+<section class="container sb-sayfa-baslik reveal">
+    <div class="mb-3"><a asp-action="Index" class="sb-link">← Film yönetimine dön</a></div>
+    <span class="sb-ust-yazi">Sil · Id @Model.Id</span>
+    <h1 class="sb-baslik">Bu film silinsin mi?</h1>
+    <p>Onaylarsan <strong class="text-white">@Model.Ad</strong> arşivlenir ve gösterimden kalkar.</p>
+</section>
+
+<section class="container sb-sayfa">
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="sb-cam sb-panel">
+                <div class="sb-sil-film">
+                    <div class="sb-poster sb-sil-afis @Model.AfisSinifi @(Model.AfisYolu != null ? "resimli" : "")">
+                        <partial name="_AfisResmi" model="Model" />
+                    </div>
+                    <div>
+                        <h2 class="h4 fw-bold mb-1">@Model.Ad</h2>
+                        <p class="text-soluk mb-3">@Model.Tur · @Model.Yil · @Model.Yonetmen</p>
+                        <ul class="sb-sil-liste">
+                            <li>Film, Filmler sayfasından ve ana sayfadan kalkar.</li>
+                            <li>@(seansSayisi > 0 ? $"Programdaki {seansSayisi} seansı da kaldırılır." : "Programda seansı yok.")</li>
+                            <li>Daha önce satılmış biletler Biletler tablosunda kalır (film adı bilette saklanır).</li>
+                        </ul>
+                    </div>
+                </div>
+
+                @* Silme yalnızca POST ile yapılır; bir linke tıklayarak ya da adres yazarak film silinemez *@
+                <form asp-action="Sil" asp-route-id="@Model.Id" method="post" class="sb-form-butonlar">
+                    <button type="submit" class="btn sb-btn sb-tehlike">Evet, sil</button>
+                    <a asp-action="Index" class="btn sb-btn-cam">Vazgeç</a>
+                </form>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="sb-cam sb-panel">
+                <span class="sb-ust-yazi">Veritabanında</span>
+                <h2 class="h5 fw-bold mt-2">Sil'e basınca ne olur?</h2>
+                <p class="text-soluk small">PostgreSQL prosedürü filmi arşivler. Seans ve bilet referansları korunur.</p>
+                <pre class="sb-sql">CALL sinema.film_arsivle(@Model.Id);</pre>
+            </div>
+        </div>
+    </div>
+</section>

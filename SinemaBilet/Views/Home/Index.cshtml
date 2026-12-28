@@ -1,10 +1,13 @@
 @model List<Film>
 @{
     ViewData["Title"] = "Ana Sayfa";
-    var manset = Model[0];
+    var manset = Model.FirstOrDefault();
     var yigin = Model.Take(3).ToList();
 }
 
+@* Vizyonda film yoksa (hepsi Film Yönetimi'nden silinmiş ya da vizyondan kaldırılmışsa) manşet gösterilmez *@
+@if (manset != null)
+{
 <section class="sb-hero">
     <div class="container">
         <div class="row align-items-center gy-5">
@@ -50,6 +53,7 @@
         </div>
     </div>
 </section>
+}
 
 <section class="container sb-sayfa pt-0">
     <div class="sb-bolum-baslik reveal">
@@ -71,6 +75,11 @@
 <section class="container sb-sayfa pt-0">
     @* ViewComponent: tüm filmlerden bilet alınabilecek en yakın 4 seans *@
     @await Component.InvokeAsync("YaklasanSeanslar", new { adet = 4 })
+</section>
+
+<section class="container sb-sayfa pt-0">
+    @* ViewComponent: türler ve film sayıları; her etiket _TurEtiketi partial'ı ile çizilir *@
+    @await Component.InvokeAsync("TurMenusu")
 </section>
 
 <section class="container pb-5 mb-4">

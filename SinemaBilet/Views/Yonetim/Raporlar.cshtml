@@ -1,0 +1,47 @@
+@model SatisRaporu
+@{
+    ViewData["Title"] = "Satış Raporları";
+}
+
+<section class="container sb-sayfa-baslik">
+    <a asp-action="Index" class="sb-link">← Film yönetimi</a>
+    <h1 class="sb-baslik">Satış raporları</h1>
+</section>
+<section class="container sb-sayfa">
+    <h2 class="h4">Salon doluluğu</h2>
+    <div class="sb-cam sb-tablo-kap mb-4">
+        <table class="sb-tablo">
+            <thead><tr><th>Salon</th><th>Seans</th><th>Dolu koltuk</th><th>Kapasite</th></tr></thead>
+            <tbody>
+            @foreach (var salon in Model.Salonlar)
+            {
+                <tr><td>@salon.Salon</td><td>@salon.Seans</td><td>@salon.Dolu</td><td>@salon.Kapasite</td></tr>
+            }
+            </tbody>
+        </table>
+    </div>
+    <h2 class="h4">Günlük satış</h2>
+    <div class="sb-cam sb-tablo-kap mb-4">
+        <table class="sb-tablo">
+            <thead><tr><th>Tarih</th><th>Koltuk</th><th>Hasılat</th></tr></thead>
+            <tbody>
+            @foreach (var satis in Model.Satislar)
+            {
+                <tr><td>@satis.Tarih.ToString("d")</td><td>@satis.Koltuk</td><td>@satis.Hasilat.ToString("N2") ₺</td></tr>
+            }
+            </tbody>
+        </table>
+    </div>
+    <h2 class="h4">Maskeli bilet kayıtları</h2>
+    <div class="sb-cam sb-tablo-kap">
+        <table class="sb-tablo">
+            <thead><tr><th>Tarih</th><th>Film</th><th>Adet</th><th>E-posta</th></tr></thead>
+            <tbody>
+            @foreach (var bilet in Model.Biletler)
+            {
+                <tr><td>@bilet.Tarih.ToString("d")</td><td>@bilet.Film</td><td>@bilet.Adet</td><td>@bilet.Eposta</td></tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</section>
